@@ -1,0 +1,614 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini Birthday</title>
+  <style>
+    :root {
+      --bg1: #0b0618;
+      --bg2: #2a0f33;
+      --bg3: #0f2d4a;
+      --neon1: #83f3ff;
+      --neon2: #ff89d7;
+      --neon3: #b08bff;
+      --text: #fff9ff;
+      --gold: #ffd27f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at 20% 20%, #33135e 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, #0b4563 0%, transparent 45%),
+        linear-gradient(135deg, var(--bg1), var(--bg2) 45%, var(--bg3));
+      color: var(--text);
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hud {
+      position: fixed;
+      left: 50%;
+      top: 6%;
+      transform: translateX(-50%);
+      text-align: center;
+      padding: 14px 24px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 214, 127, 0.3);
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.16),
+        rgba(255, 255, 255, 0.08) 42%,
+        rgba(255, 138, 215, 0.12)
+      );
+      backdrop-filter: blur(14px) saturate(120%);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 18px 44px rgba(0, 0, 0, 0.4);
+      animation: float 4s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .title {
+      font-size: clamp(22px, 4vw, 42px);
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      background: linear-gradient(90deg, var(--gold), #ffffff, var(--neon2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 22px rgba(255, 210, 127, 0.24);
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      font-size: clamp(12px, 2vw, 16px);
+      color: rgba(255, 245, 252, 0.94);
+      letter-spacing: 0.9px;
+    }
+
+    .tip {
+      position: fixed;
+      bottom: 16px;
+      width: 100%;
+      text-align: center;
+      font-size: 12px;
+      color: rgba(255, 244, 252, 0.86);
+      letter-spacing: 1px;
+      pointer-events: none;
+      text-shadow: 0 0 12px rgba(255, 137, 215, 0.45);
+      z-index: 3;
+    }
+
+    .blessing-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 4;
+    }
+
+    .blessing {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform: translate(-50%, -50%);
+      font-family: "STXingkai", "KaiTi", "DFKai-SB", "YouYuan", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-weight: 800;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      color: #fff;
+      font-size: clamp(18px, 2.8vw, 34px);
+      background: linear-gradient(90deg, #fff7d6 0%, #ffd3f2 45%, #9bf3ff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      text-shadow:
+        0 0 12px rgba(255, 211, 242, 0.95),
+        0 0 22px rgba(131, 243, 255, 0.55),
+        0 0 32px rgba(255, 137, 215, 0.45);
+      animation: blessPop 2200ms cubic-bezier(0.2, 0.75, 0.2, 1) forwards;
+      will-change: transform, opacity, filter;
+    }
+
+    .blessing::after {
+      content: "";
+      position: absolute;
+      inset: -12px -16px;
+      border-radius: 16px;
+      z-index: -1;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 214, 127, 0.28), rgba(255, 137, 215, 0.06) 70%);
+      filter: blur(6px);
+    }
+
+    @keyframes blessPop {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.36) rotate(-12deg);
+        filter: blur(10px);
+      }
+      18% {
+        opacity: 1;
+        transform: translate(-50%, -52%) scale(1.12) rotate(5deg);
+        filter: blur(0);
+      }
+      58% {
+        opacity: 1;
+        transform: translate(-50%, -70%) scale(1) rotate(-2deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -92%) scale(0.94) rotate(11deg);
+        filter: blur(2px);
+      }
+    }
+
+    @keyframes float {
+      0%,
+      100% {
+        transform: translateX(-50%) translateY(0);
+      }
+      50% {
+        transform: translateX(-50%) translateY(-8px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+  <div class="hud">
+    <div class="title">HAPPY BIRTHDAY · YAIR</div>
+    <div class="subtitle">Gemini Girl · Shiny, Free, Glam</div>
+  </div>
+  <div id="blessingLayer" class="blessing-layer"></div>
+  <div class="tip">Tap screen: rotate blessing lines + neon fireworks</div>
+
+  <script>
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d");
+    const blessingLayer = document.getElementById("blessingLayer");
+
+    let w = 0;
+    let h = 0;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let t = 0;
+
+    const stars = [];
+    const dust = [];
+    const bursts = [];
+    const ribbons = [];
+    const smiles = [];
+    const SMILE_COUNT = 18;
+    const blessings = [
+      "\u751f\u65e5\u5feb\u4e50\uff0c\u53cc\u5b50\u5973\u5b69\uff0c\u4eca\u5929\u4f60\u662f\u5168\u573a\u4e3b\u89d2",
+      "\u613f\u4f60\u6c38\u8fdc\u95ea\u8000\uff0c\u7075\u6c14\u548c\u597d\u8fd0\u90fd\u52a0\u6ee1",
+      "\u628a\u6d6a\u6f2b\u6d3b\u6210\u65e5\u5e38\uff0c\u628a\u70ed\u7231\u6d3b\u6210\u52cb\u7ae0",
+      "\u65b0\u7684\u4e00\u5c81\uff0c\u81ea\u7531\u4e14\u8000\u773c\uff0c\u751c\u9177\u53c8\u9ad8\u7ea7",
+      "\u613f\u4f60\u7684\u597d\u5947\u5fc3\uff0c\u5e26\u4f60\u62b5\u8fbe\u6bcf\u4e00\u4e2a\u68a6\u60f3",
+      "\u53cc\u500d\u5e78\u8fd0\uff0c\u53cc\u500d\u5feb\u4e50\uff0c\u53cc\u500d\u88ab\u504f\u7231",
+      "\u613f\u4f60\u8d70\u5230\u54ea\u91cc\uff0c\u54ea\u91cc\u5c31\u6709\u661f\u5149\u4e3a\u4f60\u4eae\u8d77"
+    ];
+    let blessingIndex = 0;
+
+    function resize() {
+      w = window.innerWidth;
+      h = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.width = w + "px";
+      canvas.style.height = h + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initWorld();
+    }
+
+    function rand(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function initWorld() {
+      stars.length = 0;
+      dust.length = 0;
+      ribbons.length = 0;
+      smiles.length = 0;
+
+      const starCount = Math.floor((w * h) / 6500);
+      const dustCount = Math.floor((w * h) / 9000);
+      const ribbonCount = Math.max(5, Math.floor(w / 300));
+
+      for (let i = 0; i < starCount; i += 1) {
+        stars.push({
+          x: rand(0, w),
+          y: rand(0, h),
+          r: rand(0.6, 2.2),
+          twinkle: rand(0.3, 1.4),
+          phase: rand(0, Math.PI * 2)
+        });
+      }
+
+      for (let i = 0; i < dustCount; i += 1) {
+        dust.push({
+          x: rand(0, w),
+          y: rand(0, h),
+          vx: rand(-0.25, 0.25),
+          vy: rand(-0.2, 0.2),
+          r: rand(1, 2.8),
+          hue: rand(180, 330)
+        });
+      }
+
+      for (let i = 0; i < ribbonCount; i += 1) {
+        ribbons.push({
+          y: rand(h * 0.18, h * 0.86),
+          amp: rand(16, 42),
+          speed: rand(0.2, 0.75),
+          thick: rand(1.2, 3.8),
+          hue: rand(180, 300),
+          phase: rand(0, Math.PI * 2)
+        });
+      }
+
+      for (let i = 0; i < SMILE_COUNT; i += 1) {
+        smiles.push(createSmile(rand(0, w), rand(0, h), false));
+      }
+    }
+
+    function drawBackground() {
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, "rgba(13, 14, 39, 0.32)");
+      g.addColorStop(0.5, "rgba(53, 18, 83, 0.28)");
+      g.addColorStop(1, "rgba(7, 45, 71, 0.34)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    function drawStars(now) {
+      for (const s of stars) {
+        const glow = 0.4 + 0.6 * Math.sin(now * s.twinkle + s.phase);
+        ctx.beginPath();
+        ctx.fillStyle = `rgba(255,255,255,${0.22 + glow * 0.7})`;
+        ctx.arc(s.x, s.y, s.r + glow * 0.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawRibbons(now) {
+      for (const r of ribbons) {
+        ctx.beginPath();
+        for (let x = -30; x <= w + 30; x += 6) {
+          const wave = Math.sin(x * 0.01 + now * r.speed + r.phase) * r.amp;
+          const y = r.y + wave;
+          if (x === -30) {
+            ctx.moveTo(x, y);
+          } else {
+            ctx.lineTo(x, y);
+          }
+        }
+        ctx.strokeStyle = `hsla(${r.hue}, 95%, 72%, 0.2)`;
+        ctx.lineWidth = r.thick;
+        ctx.shadowColor = `hsla(${r.hue}, 95%, 72%, 0.42)`;
+        ctx.shadowBlur = 14;
+        ctx.stroke();
+      }
+      ctx.shadowBlur = 0;
+    }
+
+    function drawDust() {
+      for (const p of dust) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < -5) p.x = w + 5;
+        if (p.x > w + 5) p.x = -5;
+        if (p.y < -5) p.y = h + 5;
+        if (p.y > h + 5) p.y = -5;
+
+        ctx.beginPath();
+        ctx.fillStyle = `hsla(${p.hue}, 95%, 75%, 0.55)`;
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function createSmile(x, y, fromBottom = true) {
+      return {
+        x,
+        y: fromBottom ? y : y,
+        size: rand(9, 18),
+        vx: rand(-0.35, 0.35),
+        vy: rand(-0.45, 0.45),
+        spin: rand(-0.03, 0.03),
+        rot: rand(0, Math.PI * 2),
+        hue: rand(180, 340),
+        tw: rand(0, Math.PI * 2)
+      };
+    }
+
+    function drawSmileIcon(s, now) {
+      const pulse = 1 + Math.sin(now * 3.1 + s.tw) * 0.08;
+      const r = s.size * pulse;
+
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.rotate(s.rot);
+      ctx.globalAlpha = 0.92;
+
+      const glow = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 2.1);
+      glow.addColorStop(0, "rgba(255,255,255,0.95)");
+      glow.addColorStop(0.45, `hsla(${s.hue}, 96%, 72%, 0.65)`);
+      glow.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 2.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.fillStyle = `hsla(${s.hue}, 98%, 80%, 0.9)`;
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(25,20,40,0.65)";
+      ctx.lineWidth = Math.max(1.1, r * 0.09);
+      ctx.lineCap = "round";
+
+      ctx.beginPath();
+      ctx.arc(-r * 0.28, -r * 0.14, r * 0.1, 0, Math.PI * 2);
+      ctx.arc(r * 0.28, -r * 0.14, r * 0.1, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, r * 0.05, r * 0.45, 0.2 * Math.PI, 0.8 * Math.PI);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawSmiles(now) {
+      for (let i = smiles.length - 1; i >= 0; i -= 1) {
+        const s = smiles[i];
+        s.x += s.vx + Math.sin(now * 1.5 + s.tw) * 0.14;
+        s.y += s.vy;
+        s.rot += s.spin;
+
+        drawSmileIcon(s, now);
+
+        if (s.x < -50) s.x = w + 50;
+        if (s.x > w + 50) s.x = -50;
+        if (s.y < -50) s.y = h + 50;
+        if (s.y > h + 50) s.y = -50;
+      }
+    }
+
+    function drawGeminiCore(now) {
+      const cx = w * 0.5;
+      const cy = h * 0.56;
+      const orbit = Math.min(w, h) * 0.12;
+      const speed = now * 0.95;
+      const ax = cx + Math.cos(speed) * orbit;
+      const ay = cy + Math.sin(speed * 1.2) * orbit * 0.66;
+      const bx = cx + Math.cos(speed + Math.PI) * orbit;
+      const by = cy + Math.sin((speed + Math.PI) * 1.2) * orbit * 0.66;
+
+      const beam = ctx.createLinearGradient(ax, ay, bx, by);
+      beam.addColorStop(0, "rgba(125,249,255,0.9)");
+      beam.addColorStop(0.5, "rgba(255,255,255,0.9)");
+      beam.addColorStop(1, "rgba(255,142,226,0.9)");
+      ctx.strokeStyle = beam;
+      ctx.lineWidth = Math.max(2, Math.min(w, h) * 0.0045);
+      ctx.shadowColor = "rgba(170,220,255,0.8)";
+      ctx.shadowBlur = 22;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+
+      const pulse = 11 + Math.sin(now * 2.7) * 3;
+      drawNeonPlanet(ax, ay, pulse, "#7df9ff");
+      drawNeonPlanet(bx, by, pulse, "#ff8ee2");
+
+      drawConstellation(ax, ay, bx, by, now);
+      ctx.shadowBlur = 0;
+    }
+
+    function drawNeonPlanet(x, y, r, color) {
+      const halo = ctx.createRadialGradient(x, y, r * 0.2, x, y, r * 3.4);
+      halo.addColorStop(0, "rgba(255,255,255,0.95)");
+      halo.addColorStop(0.25, color.replace(")", ",0.78)").replace("rgb", "rgba"));
+      halo.addColorStop(1, "rgba(255,255,255,0)");
+
+      ctx.beginPath();
+      ctx.fillStyle = halo;
+      ctx.arc(x, y, r * 3.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.fillStyle = "#fff";
+      ctx.arc(x, y, r * 0.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawConstellation(ax, ay, bx, by, now) {
+      const midX = (ax + bx) / 2;
+      const midY = (ay + by) / 2;
+      const spread = Math.min(w, h) * 0.11;
+      const nodes = [
+        [ax, ay],
+        [midX - spread * 0.55, midY - spread * 0.8],
+        [midX, midY - spread * 0.2],
+        [midX + spread * 0.55, midY - spread * 0.8],
+        [bx, by],
+        [midX - spread * 0.42, midY + spread * 0.9],
+        [midX + spread * 0.42, midY + spread * 0.9]
+      ];
+
+      ctx.strokeStyle = `rgba(255,255,255,${0.28 + Math.sin(now * 2) * 0.12})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(nodes[1][0], nodes[1][1]);
+      ctx.lineTo(nodes[2][0], nodes[2][1]);
+      ctx.lineTo(nodes[3][0], nodes[3][1]);
+      ctx.moveTo(nodes[5][0], nodes[5][1]);
+      ctx.lineTo(nodes[2][0], nodes[2][1]);
+      ctx.lineTo(nodes[6][0], nodes[6][1]);
+      ctx.stroke();
+
+      for (const [x, y] of nodes) {
+        ctx.beginPath();
+        ctx.fillStyle = "rgba(255,255,255,0.95)";
+        ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function spawnBurst(x, y, size = 1) {
+      const count = 35 + Math.floor(20 * size);
+      for (let i = 0; i < count; i += 1) {
+        const a = rand(0, Math.PI * 2);
+        const s = rand(1.3, 4.4) * size;
+        bursts.push({
+          x,
+          y,
+          vx: Math.cos(a) * s,
+          vy: Math.sin(a) * s,
+          life: rand(35, 72),
+          maxLife: rand(35, 72),
+          hue: rand(180, 340),
+          r: rand(1.2, 3.2)
+        });
+      }
+    }
+
+    function spawnLinkedBursts(x, y) {
+      spawnBurst(x, y, 1.1 + Math.random() * 0.5);
+      spawnBurst(x + rand(-100, 100), y + rand(-70, 70), 0.75 + Math.random() * 0.45);
+      spawnBurst(x + rand(-140, 140), y + rand(-90, 90), 0.7 + Math.random() * 0.42);
+    }
+
+    function drawBursts() {
+      for (let i = bursts.length - 1; i >= 0; i -= 1) {
+        const b = bursts[i];
+        b.x += b.vx;
+        b.y += b.vy;
+        b.vx *= 0.98;
+        b.vy *= 0.98;
+        b.vy += 0.015;
+        b.life -= 1;
+        const alpha = Math.max(0, b.life / b.maxLife);
+
+        ctx.beginPath();
+        ctx.fillStyle = `hsla(${b.hue}, 98%, 73%, ${alpha})`;
+        ctx.arc(b.x, b.y, b.r * alpha + 0.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (b.life <= 0) {
+          bursts.splice(i, 1);
+        }
+      }
+    }
+
+    function drawGeminiSymbol(now) {
+      const x = w * 0.5;
+      const y = h * 0.2;
+      const size = Math.min(w, h) * 0.05;
+      const sway = Math.sin(now * 1.4) * 6;
+
+      ctx.save();
+      ctx.translate(x, y + sway);
+      ctx.strokeStyle = "rgba(255, 214, 107, 0.95)";
+      ctx.lineWidth = Math.max(2, size * 0.12);
+      ctx.shadowColor = "rgba(255, 214, 107, 0.7)";
+      ctx.shadowBlur = 16;
+      ctx.lineCap = "round";
+
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.7, -size * 0.8);
+      ctx.lineTo(size * 0.7, -size * 0.8);
+      ctx.moveTo(-size * 0.7, size * 0.8);
+      ctx.lineTo(size * 0.7, size * 0.8);
+      ctx.moveTo(-size * 0.45, -size * 0.8);
+      ctx.lineTo(-size * 0.45, size * 0.8);
+      ctx.moveTo(size * 0.45, -size * 0.8);
+      ctx.lineTo(size * 0.45, size * 0.8);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function showBlessing(clientX, clientY) {
+      const text = blessings[blessingIndex];
+      blessingIndex = (blessingIndex + 1) % blessings.length;
+
+      const el = document.createElement("div");
+      el.className = "blessing";
+      el.textContent = text;
+
+      const x = clientX || w * 0.5;
+      const y = clientY || h * 0.56;
+      const shiftX = rand(-40, 40);
+      const shiftY = rand(-10, 26);
+      el.style.left = `${x + shiftX}px`;
+      el.style.top = `${y + shiftY}px`;
+      el.style.animationDuration = `${1900 + Math.floor(rand(300, 850))}ms`;
+
+      blessingLayer.appendChild(el);
+      el.addEventListener("animationend", () => {
+        el.remove();
+      });
+    }
+
+    function render() {
+      t += 0.016;
+      ctx.clearRect(0, 0, w, h);
+      drawBackground();
+      drawStars(t);
+      drawRibbons(t);
+      drawDust();
+      drawSmiles(t);
+      drawGeminiCore(t);
+      drawGeminiSymbol(t);
+      drawBursts();
+      requestAnimationFrame(render);
+    }
+
+    canvas.addEventListener("click", (e) => {
+      showBlessing(e.clientX, e.clientY);
+      spawnLinkedBursts(e.clientX, e.clientY);
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (e.buttons > 0) {
+        spawnBurst(e.clientX, e.clientY, 1 + Math.random() * 0.7);
+      }
+    });
+
+    window.addEventListener("resize", resize);
+
+    resize();
+
+    setTimeout(() => {
+      spawnBurst(w * 0.35, h * 0.62, 1.4);
+      spawnBurst(w * 0.65, h * 0.62, 1.4);
+      showBlessing(w * 0.5, h * 0.58);
+    }, 500);
+
+    setInterval(() => {
+      spawnBurst(rand(w * 0.2, w * 0.8), rand(h * 0.28, h * 0.78), rand(0.7, 1.35));
+    }, 1800);
+
+    render();
+  </script>
+</body>
+</html>
